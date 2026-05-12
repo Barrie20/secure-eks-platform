@@ -1,0 +1,52 @@
+# .github/workflows/cd.yml
+# --------------------------------------------------------------------------
+# Triggered after CI succeeds on main. Opens a PR to bump the image tag in
+# the GitOps directory. Argo CD picks up the merged change.
+#
+# Why a PR instead of direct commit:
+#   - Audit trail: every deployment is a reviewed, merged PR.
+#   - Rollback: revert the PR, Argo CD reconciles to previous state.
+#   - Separation of concerns: CI builds, CD deploys, humans approve.
+# --------------------------------------------------------------------------
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump-image-tag:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update image tag in GitOps values
+        run: |
+          NEW_TAG="sha-${{ github.event.workflow_run.head_sha }}"
+          sed -i "s/tag: sha-.*/tag: ${NEW_TAG}/" gitops/apps/dev/values.yaml
+          echo "Updated image tag to ${NEW_TAG}"
+
+      - name: Create PR
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: cd/bump-${{ github.event.workflow_run.head_sha }}
+          commit-message: "chore(cd): bump sample-api image to sha-${{ github.event.workflow_run.head_sha }}"
+          title: "chore(cd): deploy sha-${{ github.event.workflow_run.head_sha }} to dev"
+          body: |
+            Automated image tag bump triggered by successful CI on main.
+
+            **Image:** `sha-${{ github.event.workflow_run.head_sha }}`
+            **CI run:** ${{ github.event.workflow_run.html_url }}
+
+            Merging this PR will trigger Argo CD to deploy the new image.
+          labels: deployment,automated
+          delete-branch: true

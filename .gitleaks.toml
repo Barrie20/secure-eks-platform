@@ -1,0 +1,12 @@
+# Gitleaks configuration.
+# Extends the default ruleset. Add allowlist entries for known false positives.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known false positives"
+paths = [
+  '''\.env\.example$''',
+  '''docs/''',
+  '''\.md$''',
+]

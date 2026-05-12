@@ -1,0 +1,68 @@
+# SLO-based alerting using the multi-window, multi-burn-rate method.
+# Reference: https://sre.google/workbook/alerting-on-slos/
+#
+# SLO: 99.9% of requests succeed (status < 500) over 30 days.
+# Error budget: 0.1% = ~43 minutes of total failure per month.
+#
+# Burn rates:
+#   14.4x = budget exhausted in 1 hour  -> page immediately
+#   6x    = budget exhausted in 5 hours -> page
+#   1x    = budget exhausted in 30 days -> ticket
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sample-api-slo
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: sample-api.slo
+      rules:
+        # Error ratio over 5 minutes
+        - record: sample_api:http_errors:ratio_rate5m
+          expr: |
+            sum(rate(http_requests_total{path=~"/api/.*", status=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total{path=~"/api/.*"}[5m]))
+
+        # Error ratio over 1 hour
+        - record: sample_api:http_errors:ratio_rate1h
+          expr: |
+            sum(rate(http_requests_total{path=~"/api/.*", status=~"5.."}[1h]))
+            /
+            sum(rate(http_requests_total{path=~"/api/.*"}[1h]))
+
+        # Error ratio over 6 hours
+        - record: sample_api:http_errors:ratio_rate6h
+          expr: |
+            sum(rate(http_requests_total{path=~"/api/.*", status=~"5.."}[6h]))
+            /
+            sum(rate(http_requests_total{path=~"/api/.*"}[6h]))
+
+        # PAGE: 14.4x burn rate (budget gone in 1 hour)
+        - alert: SampleAPIHighErrorBurnRate
+          expr: |
+            sample_api:http_errors:ratio_rate5m > (14.4 * 0.001)
+            and
+            sample_api:http_errors:ratio_rate1h > (14.4 * 0.001)
+          for: 2m
+          labels:
+            severity: critical
+            team: platform
+          annotations:
+            summary: "sample-api burning error budget at 14.4x (page)"
+            description: "At this rate, the 30-day error budget will be exhausted in ~1 hour."
+            runbook: "https://github.com/YOUR_USERNAME/secure-eks-platform/blob/main/docs/runbooks/incident-response.md"
+
+        # TICKET: 1x burn rate (on track to exhaust budget this month)
+        - alert: SampleAPIElevatedErrorRate
+          expr: |
+            sample_api:http_errors:ratio_rate6h > (1 * 0.001)
+          for: 30m
+          labels:
+            severity: warning
+            team: platform
+          annotations:
+            summary: "sample-api error rate elevated (ticket)"
+            description: "Error rate is above SLO threshold. Investigate before budget exhaustion."

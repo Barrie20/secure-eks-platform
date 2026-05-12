@@ -1,0 +1,32 @@
+# Argo CD Application for the sample-api workload in prod.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sample-api-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: secure-eks-platform
+    environment: prod
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR_USERNAME/secure-eks-platform.git
+    targetRevision: main
+    path: helm/sample-api
+    helm:
+      valueFiles:
+        - ../../gitops/apps/prod/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: workloads
+  syncPolicy:
+    # Prod: manual sync required. No auto-deploy to production.
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 3
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 1m

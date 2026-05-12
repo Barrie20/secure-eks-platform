@@ -1,0 +1,9 @@
+# Kustomization that installs Argo CD + the root App-of-Apps.
+# `make gitops-bootstrap` applies this.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v2.11.3/manifests/install.yaml
+  - root-app.yaml

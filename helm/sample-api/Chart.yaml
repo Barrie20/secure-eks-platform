@@ -1,0 +1,8 @@
+apiVersion: v2
+name: sample-api
+description: Helm chart for the secure-eks-platform sample workload
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+maintainers:
+  - name: YOUR_NAME

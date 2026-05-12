@@ -1,0 +1,28 @@
+# App-of-Apps pattern: this single Application points Argo CD at the
+# gitops/platform/ and gitops/apps/ directories. Argo CD discovers all
+# child Applications from there.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR_USERNAME/secure-eks-platform.git
+    targetRevision: main
+    path: gitops
+    directory:
+      recurse: true
+      include: "*.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

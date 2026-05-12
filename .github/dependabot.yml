@@ -1,0 +1,45 @@
+# Dependabot: automated dependency update PRs.
+# Why: CVEs in dependencies are the #1 attack vector for supply-chain attacks.
+# Dependabot catches them before you do.
+version: 2
+updates:
+  # Python dependencies
+  - package-ecosystem: pip
+    directory: /app
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - python
+
+  # GitHub Actions versions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - ci
+
+  # Terraform providers
+  - package-ecosystem: terraform
+    directory: /terraform/environments/dev
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - terraform
+
+  - package-ecosystem: terraform
+    directory: /terraform/environments/prod
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - terraform

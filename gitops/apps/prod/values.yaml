@@ -1,0 +1,33 @@
+# Prod environment overrides for sample-api.
+image:
+  repository: ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/secure-eks-platform/sample-api
+  tag: sha-placeholder
+
+replicaCount: 3
+
+env:
+  APP_ENV: prod
+  LOG_LEVEL: INFO
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 60
+
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+  host: api.your-domain.example

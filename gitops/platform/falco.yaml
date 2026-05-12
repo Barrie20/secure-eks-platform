@@ -1,0 +1,37 @@
+# Argo CD Application for Falco (runtime threat detection).
+# Falco watches syscalls and alerts on suspicious activity:
+# shell spawned in container, sensitive file read, unexpected network connection.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: falco
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://falcosecurity.github.io/charts
+    chart: falco
+    targetRevision: 4.5.1
+    helm:
+      releaseName: falco
+      values: |
+        falco:
+          grpc:
+            enabled: true
+          grpcOutput:
+            enabled: true
+          jsonOutput: true
+        falcosidekick:
+          enabled: true
+          config:
+            alertmanager:
+              hostport: http://kps-alertmanager.monitoring:9093
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: falco
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

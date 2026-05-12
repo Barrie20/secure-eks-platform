@@ -1,0 +1,12 @@
+# Chaos experiment: deny all egress from the workloads namespace.
+# Simulates a network partition. Apply, observe alerts, then delete.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: chaos-deny-all-egress
+  namespace: workloads
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress: []  # No egress allowed
