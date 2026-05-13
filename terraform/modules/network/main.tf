@@ -43,9 +43,9 @@ resource "aws_subnet" "public" {
   cidr_block              = cidrsubnet(var.vpc_cidr, 4, each.value)
   map_public_ip_on_launch = false # default deny; ALB will get its own EIPs
   tags = merge(local.tags, {
-    Name                                        = "${local.name}-public-${each.key}"
-    "kubernetes.io/role/elb"                    = "1"
-    "kubernetes.io/cluster/${local.name}"       = "shared"
+    Name                                  = "${local.name}-public-${each.key}"
+    "kubernetes.io/role/elb"              = "1"
+    "kubernetes.io/cluster/${local.name}" = "shared"
   })
 }
 
@@ -56,9 +56,9 @@ resource "aws_subnet" "private" {
   availability_zone = each.key
   cidr_block        = cidrsubnet(var.vpc_cidr, 4, each.value + length(var.azs))
   tags = merge(local.tags, {
-    Name                                        = "${local.name}-private-${each.key}"
-    "kubernetes.io/role/internal-elb"           = "1"
-    "kubernetes.io/cluster/${local.name}"       = "shared"
+    Name                                  = "${local.name}-private-${each.key}"
+    "kubernetes.io/role/internal-elb"     = "1"
+    "kubernetes.io/cluster/${local.name}" = "shared"
   })
 }
 
@@ -108,7 +108,7 @@ resource "aws_route" "private_default" {
   for_each               = aws_route_table.private
   route_table_id         = each.value.id
   destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id = var.single_nat_gateway ? aws_nat_gateway.this[var.azs[0]].id : aws_nat_gateway.this[each.key].id
+  nat_gateway_id         = var.single_nat_gateway ? aws_nat_gateway.this[var.azs[0]].id : aws_nat_gateway.this[each.key].id
 }
 
 resource "aws_route_table_association" "private" {

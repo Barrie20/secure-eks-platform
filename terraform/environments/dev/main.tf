@@ -112,9 +112,9 @@ resource "aws_iam_role_policy" "github_actions" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "ECRAuth"
-        Effect = "Allow"
-        Action = ["ecr:GetAuthorizationToken"]
+        Sid      = "ECRAuth"
+        Effect   = "Allow"
+        Action   = ["ecr:GetAuthorizationToken"]
         Resource = "*"
       },
       {
@@ -132,9 +132,9 @@ resource "aws_iam_role_policy" "github_actions" {
         Resource = module.ecr.repository_arn
       },
       {
-        Sid    = "EKSDescribe"
-        Effect = "Allow"
-        Action = ["eks:DescribeCluster"]
+        Sid      = "EKSDescribe"
+        Effect   = "Allow"
+        Action   = ["eks:DescribeCluster"]
         Resource = "arn:aws:eks:${local.region}:*:cluster/${local.project}-${local.environment}"
       },
     ]
