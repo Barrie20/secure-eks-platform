@@ -1,7 +1,7 @@
 # secure-eks-platform
 
-[![CI](https://github.com/YOUR_USERNAME/secure-eks-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/secure-eks-platform/actions/workflows/ci.yml)
-[![Security Scan](https://github.com/YOUR_USERNAME/secure-eks-platform/actions/workflows/security.yml/badge.svg)](https://github.com/YOUR_USERNAME/secure-eks-platform/actions/workflows/security.yml)
+[![CI](https://github.com/Barrie20/secure-eks-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Barrie20/secure-eks-platform/actions/workflows/ci.yml)
+[![Security Scan](https://github.com/Barrie20/secure-eks-platform/actions/workflows/security.yml/badge.svg)](https://github.com/Barrie20/secure-eks-platform/actions/workflows/security.yml)
 [![Terraform](https://img.shields.io/badge/IaC-Terraform-623CE4?logo=terraform)](https://www.terraform.io/)
 [![Kubernetes](https://img.shields.io/badge/Orchestration-Kubernetes-326CE5?logo=kubernetes&logoColor=white)](https://kubernetes.io/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)

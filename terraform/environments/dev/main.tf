@@ -96,8 +96,7 @@ resource "aws_iam_role" "github_actions" {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
         }
         StringLike = {
-          # IMPORTANT: Replace YOUR_USERNAME/secure-eks-platform with your actual repo.
-          "token.actions.githubusercontent.com:sub" = "repo:YOUR_USERNAME/secure-eks-platform:*"
+          "token.actions.githubusercontent.com:sub" = "repo:Barrie20/secure-eks-platform:*"
         }
       }
     }]

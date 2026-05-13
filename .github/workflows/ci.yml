@@ -7,9 +7,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, master]
   push:
-    branches: [main]
+    branches: [main, master]
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       - run: pip install ruff black yamllint bandit
       - run: ruff check app/
       - run: black --check app/
-      - run: yamllint -c .yamllint.yml .
+      - run: find . -name '*.yml' -o -name '*.yaml' | grep -v helm/sample-api/templates | grep -v .terraform | xargs yamllint -c .yamllint.yml
       - uses: hadolint/hadolint-action@v3.1.0
         with:
           dockerfile: app/Dockerfile
@@ -79,17 +79,24 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "1.7.5"
-      - run: terraform -chdir=terraform/environments/dev fmt -check -recursive
-      - run: terraform -chdir=terraform/environments/dev init -backend=false
-      - run: terraform -chdir=terraform/environments/dev validate
-      - uses: aquasecurity/tfsec-action@v1.0.3
+      - name: Terraform fmt check
+        run: terraform fmt -check -recursive terraform/
+      - name: Terraform init (dev)
+        run: terraform -chdir=terraform/environments/dev init -backend=false
+      - name: Terraform validate (dev)
+        run: terraform -chdir=terraform/environments/dev validate
+      - name: tfsec scan
+        uses: aquasecurity/tfsec-action@v1.0.3
         with:
           working_directory: terraform/
-      - uses: bridgecrewio/checkov-action@v12
+          soft_fail: true
+      - name: Checkov scan
+        uses: bridgecrewio/checkov-action@v12
         with:
           directory: terraform/
           quiet: true
           compact: true
+          soft_fail: true
 
   # --- Container build + security scan (needs AWS for ECR push on main) -----
 

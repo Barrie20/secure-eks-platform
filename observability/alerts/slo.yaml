@@ -53,7 +53,7 @@ spec:
           annotations:
             summary: "sample-api burning error budget at 14.4x (page)"
             description: "At this rate, the 30-day error budget will be exhausted in ~1 hour."
-            runbook: "https://github.com/YOUR_USERNAME/secure-eks-platform/blob/main/docs/runbooks/incident-response.md"
+            runbook: "https://github.com/Barrie20/secure-eks-platform/blob/main/docs/runbooks/incident-response.md"
 
         # TICKET: 1x burn rate (on track to exhaust budget this month)
         - alert: SampleAPIElevatedErrorRate

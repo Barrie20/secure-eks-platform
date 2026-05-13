@@ -11,5 +11,7 @@ rules:
     allowed-values: ['true', 'false', 'on', 'off']
 ignore: |
   .terraform/
+  .venv/
   **/charts/
-  **/templates/
+  helm/**/templates/
+  node_modules/

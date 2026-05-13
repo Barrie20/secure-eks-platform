@@ -10,7 +10,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOUR_USERNAME/secure-eks-platform.git
+    repoURL: https://github.com/Barrie20/secure-eks-platform.git
     targetRevision: main
     path: helm/sample-api
     helm:
