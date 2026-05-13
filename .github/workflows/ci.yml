@@ -113,7 +113,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Trivy filesystem scan
-        uses: aquasecurity/trivy-action@0.20.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: ./app
@@ -121,7 +121,7 @@ jobs:
           exit-code: 1
 
       - name: Trivy image scan
-        uses: aquasecurity/trivy-action@0.20.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.ECR_REPO }}:${{ env.IMAGE_TAG }}
           severity: HIGH,CRITICAL
