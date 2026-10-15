@@ -43,7 +43,7 @@ jobs:
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Trivy scan latest image
-        uses: aquasecurity/trivy-action@0.20.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ vars.ECR_REGISTRY }}/secure-eks-platform/sample-api:${{ steps.latest.outputs.tag }}
           severity: HIGH,CRITICAL
